@@ -867,3 +867,9 @@ Implemented locally: removal voting atomically cancels the parent and all child 
 The assigned, approved coordinator now confirms their own parent check-in automatically; other adults and children still need confirmation. Family Center starts with booking instructions and places child booking controls above challenges. Groups shows one card per shift with explicit Members & removal votes and QR & attendance buttons.
 
 Validation: all 14 offline smoke checks passed, Flutter analysis reported no issues, and the non-deploying Firebase Rules API returned no compilation errors. No emulator or signed-in live QA was run. Deployment is pending fresh approval: deploy firestore.rules (including the earlier optional coordinator contact rules) and firestore.indexes.json; wait for both revokedFamilies collection-group indexes to become READY before releasing this client. Earlier approvals do not cover this change.
+
+## December 29: Houston Food Bank locations
+
+December 29 Houston Food Bank locations: banks accept optional `group` and `volunteerUrl` fields. The map key lists grouped locations under one expandable heading that zooms to them, and bank details link to the official signup page. `tools/firebase/houston_food_bank.json` holds Portwall and Knobcrest (addresses and Portwall hours from houstonfoodbank.org, coordinates from the US Census geocoder); it is **not yet imported**. No shifts were imported from hfbvolunteer.rosterfy.com: robots.txt allows crawling, but the Rosterfy acceptable use policy (effective January 22, 2026) prohibits unauthorised scrapers and exporting platform data. Permission from Houston Food Bank or Rosterfy is needed before automating that. No rules or index changes. Live import and signed-in QA are pending.
+
+Validation: Flutter analysis, the new map grouping smoke check, and local validation of the bank records. No database writes.

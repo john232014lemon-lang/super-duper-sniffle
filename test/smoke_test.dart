@@ -29,6 +29,7 @@ import 'package:bushel/screens/shift_dashboard_screen.dart';
 import 'package:bushel/widgets/family_shift_bookings.dart';
 import 'package:bushel/screens/auth_screen.dart';
 import 'package:bushel/screens/food_bank_detail_screen.dart';
+import 'package:bushel/screens/food_bank_map_screen.dart';
 import 'package:bushel/screens/home_screen.dart';
 import 'package:bushel/screens/onboarding_screen.dart';
 import 'package:bushel/services/auth_service.dart';
@@ -211,7 +212,51 @@ class _FamilyCatalog extends _Catalog {
       });
 }
 
+class _GroupedCatalog extends _Catalog {
+  @override
+  Stream<List<FoodBank>> watchBanks() => Stream.value([
+    for (final (id, name, latitude) in [
+      ('a', 'Houston Food Bank - Portwall', 29.77),
+      ('b', 'Houston Food Bank - Knobcrest', 29.94),
+    ])
+      FirestoreCatalogRepository.decodeBank(id, {
+        'group': 'Houston Food Bank',
+        'name': name,
+        'shortName': name,
+        'description': 'Food bank',
+        'address': 'Test street',
+        'hours': '9 AM',
+        'latitude': latitude,
+        'longitude': -95.3,
+      }),
+    _bank,
+  ]);
+}
+
 void main() {
+  testWidgets('map groups locations under one organization', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = _GroupedCatalog();
+    addTearDown(repository.access.close);
+    await tester.pumpWidget(
+      CatalogSession(
+        uid: 'adult',
+        repository: repository,
+        child: const BushelApp(home: FoodBankMapScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Live bank'), findsOneWidget);
+    expect(find.text('Portwall'), findsNothing);
+    await tester.tap(find.text('Houston Food Bank (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Knobcrest'), findsOneWidget);
+    await tester.tap(find.text('Portwall'));
+    await tester.pumpAndSettle();
+    expect(find.text('View'), findsOneWidget);
+  });
+
   testWidgets('camera QR manual fallback uses pending attendance path', (
     tester,
   ) async {

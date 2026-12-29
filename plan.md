@@ -4,6 +4,8 @@ Bushel is the existing Flutter app starting at `lib/main.dart`. Use Firebase pro
 
 ## Current state
 
+- December 29 Houston Food Bank locations: banks accept optional `group` and `volunteerUrl` fields. The map key lists grouped locations under one expandable heading that zooms to them, and bank details link to the official signup page. `tools/firebase/houston_food_bank.json` holds Portwall and Knobcrest (addresses and Portwall hours from houstonfoodbank.org, coordinates from the US Census geocoder); it is **not yet imported**. No shifts were imported from hfbvolunteer.rosterfy.com: robots.txt allows crawling, but the Rosterfy acceptable use policy (effective January 22, 2026) prohibits unauthorised scrapers and exporting platform data. Permission from Houston Food Bank or Rosterfy is needed before automating that. No rules or index changes. Live import and signed-in QA are pending.
+
 - November 27 Google sign-in and manual check-in codes: separate Google actions are available on iOS, Android, and Web. Refreshed the iOS and Android Firebase configs and configured the iOS OAuth callback. Check-in now shows a 10-character manual code while preserving existing QR scans. Published the complete Firestore rules, including Slice 26. Live sign-in and check-in QA remain pending. Android Google sign-in requires the installed build’s signing SHA-1 to be registered.
 
 - November 27 Slice 26 dashboard implemented. Approved assigned coordinators can create station tasks, assign booked adults by drag-and-drop or picker, and update progress. Booked adults can see their own assignments and post shift messages. Firestore rules are published. Signed-in testing remains pending. Slice 27 will deliver assignment notifications.

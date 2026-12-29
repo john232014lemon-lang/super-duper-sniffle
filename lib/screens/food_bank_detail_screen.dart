@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/mock_food_banks.dart';
 import '../data/catalog_store.dart';
@@ -62,6 +63,21 @@ class _FoodBankDetailScreenState extends State<FoodBankDetailScreen> {
       }
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openVolunteerSite() async {
+    final uri = Uri.parse(_bank.volunteerUrl!);
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not open $uri')));
     }
   }
 
@@ -147,6 +163,19 @@ class _FoodBankDetailScreenState extends State<FoodBankDetailScreen> {
               _InfoRow(icon: Icons.location_on_outlined, text: _bank.address),
               const SizedBox(height: 10),
               _InfoRow(icon: Icons.schedule, text: _bank.hours),
+              if (_bank.volunteerUrl != null) ...[
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: _openVolunteerSite,
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('See shifts on the official site'),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Signing up there is separate from Bushel.',
+                  style: TextStyle(color: Color(0xFF718078), fontSize: 12),
+                ),
+              ],
               const SizedBox(height: 28),
               if (catalog != null)
                 CoordinatorApplication(store: catalog, bankId: _bank.id!),
