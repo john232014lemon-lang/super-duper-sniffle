@@ -11,6 +11,7 @@ class FoodBankShift {
     required this.station,
     this.instructions = '',
     required this.spotsLeft,
+    this.registerUrl,
   });
 
   final String? id;
@@ -41,11 +42,21 @@ class FoodBankShift {
   final String station;
   final String instructions;
   final int spotsLeft;
+
+  /// Set when the food bank takes registrations on its own site. Bushel never
+  /// books these shifts, so [spotsLeft] is only the shift's maximum size.
+  final String? registerUrl;
+
+  String get spotsLabel => registerUrl != null
+      ? 'Up to $spotsLeft volunteers'
+      : '$spotsLeft spots left';
 }
 
 class FoodBank {
   const FoodBank({
     this.id,
+    this.group,
+    this.volunteerUrl,
     required this.name,
     required this.shortName,
     required this.description,
@@ -59,6 +70,22 @@ class FoodBank {
   });
 
   final String? id;
+
+  /// Parent organization shared by several locations, e.g. Houston Food Bank.
+  final String? group;
+
+  /// Official signup page, for banks whose shifts are listed elsewhere.
+  final String? volunteerUrl;
+
+  /// Name to show beneath the group heading, without repeating the group.
+  String get locationLabel {
+    final prefix = group;
+    if (prefix == null || !shortName.startsWith(prefix)) return shortName;
+    final rest = shortName
+        .substring(prefix.length)
+        .replaceFirst(RegExp(r'^[\s\-–—:]+'), '');
+    return rest.isEmpty ? shortName : rest;
+  }
 
   final String name;
   final String shortName;

@@ -256,6 +256,11 @@ class ShiftStore extends ChangeNotifier {
   }
 
   Future<void> signUp(FoodBank bank, FoodBankShift shift) async {
+    if (shift.registerUrl != null) {
+      throw const CatalogException(
+        'Register for this shift on the food bank’s own site.',
+      );
+    }
     if (SessionStore.instance.isKidAccount) {
       throw const CatalogException('Ask your parent to manage shift bookings.');
     }

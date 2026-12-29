@@ -21,7 +21,33 @@ class FoodBankMapScreen extends StatefulWidget {
 class _FoodBankMapScreenState extends State<FoodBankMapScreen> {
   static const _houstonCenter = LatLng(29.7604, -95.3698);
 
+  final _mapController = MapController();
+  final Set<String> _expandedGroups = {};
   FoodBank? _selectedBank;
+
+  @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
+  }
+
+  void _toggleGroup(String group, List<FoodBank> banks) {
+    final expanding = !_expandedGroups.contains(group);
+    setState(() {
+      expanding ? _expandedGroups.add(group) : _expandedGroups.remove(group);
+    });
+    if (!expanding) return;
+    _mapController.fitCamera(
+      CameraFit.coordinates(
+        coordinates: [
+          for (final bank in banks)
+            if (bank.group == group) bank.location,
+        ],
+        padding: const EdgeInsets.fromLTRB(60, 140, 60, 120),
+        maxZoom: 13.5,
+      ),
+    );
+  }
 
   void _selectBank(FoodBank bank) => setState(() => _selectedBank = bank);
 
@@ -62,6 +88,7 @@ class _FoodBankMapScreenState extends State<FoodBankMapScreen> {
                     : identical(bank, _selectedBank),
               )
               .firstOrNull;
+    final keyRows = _mapKeyRows(banks, _expandedGroups);
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -81,6 +108,7 @@ class _FoodBankMapScreenState extends State<FoodBankMapScreen> {
           child: Stack(
             children: [
               FlutterMap(
+                mapController: _mapController,
                 options: MapOptions(
                   initialCenter: catalog != null
                       ? banks.first.location
@@ -120,21 +148,26 @@ class _FoodBankMapScreenState extends State<FoodBankMapScreen> {
                             top: 82,
                             left: 14,
                             child: _MapKey(
-                              banks: banks,
+                              rows: keyRows,
                               directions: [
                                 for (
                                   var index = 0;
-                                  index < banks.length;
+                                  index < keyRows.length;
                                   index++
                                 )
-                                  _directionTo(
-                                    camera.latLngToScreenOffset(
-                                      banks[index].location,
-                                    ),
-                                    index,
-                                  ),
+                                  if (keyRows[index].bank case final bank?)
+                                    _directionTo(
+                                      camera.latLngToScreenOffset(
+                                        bank.location,
+                                      ),
+                                      index,
+                                    )
+                                  else
+                                    0,
                               ],
                               onBankSelected: _selectBank,
+                              onGroupSelected: (group) =>
+                                  _toggleGroup(group, banks),
                             ),
                           ),
                         ],
@@ -209,16 +242,48 @@ class _FoodBankMapScreenState extends State<FoodBankMapScreen> {
   }
 }
 
+/// A group heading (no bank) or a selectable location in the map key.
+class _MapKeyRow {
+  const _MapKeyRow.group(this.group, this.count, this.expanded) : bank = null;
+  const _MapKeyRow.bank(this.bank) : group = null, count = 0, expanded = false;
+
+  final String? group;
+  final int count;
+  final bool expanded;
+  final FoodBank? bank;
+}
+
+/// Lists grouped locations once, beneath their shared heading.
+List<_MapKeyRow> _mapKeyRows(List<FoodBank> banks, Set<String> expanded) {
+  final seen = <String>{};
+  final rows = <_MapKeyRow>[];
+  for (final bank in banks) {
+    final group = bank.group;
+    if (group == null) {
+      rows.add(_MapKeyRow.bank(bank));
+      continue;
+    }
+    if (!seen.add(group)) continue;
+    final members = banks.where((other) => other.group == group).toList();
+    final open = expanded.contains(group);
+    rows.add(_MapKeyRow.group(group, members.length, open));
+    if (open) rows.addAll(members.map(_MapKeyRow.bank));
+  }
+  return rows;
+}
+
 class _MapKey extends StatelessWidget {
   const _MapKey({
-    required this.banks,
+    required this.rows,
     required this.directions,
     required this.onBankSelected,
+    required this.onGroupSelected,
   });
-  final List<FoodBank> banks;
+  final List<_MapKeyRow> rows;
 
   final List<double> directions;
   final ValueChanged<FoodBank> onBankSelected;
+  final ValueChanged<String> onGroupSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -241,26 +306,38 @@ class _MapKey extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            for (var index = 0; index < banks.length; index++)
+            for (var index = 0; index < rows.length; index++)
               InkWell(
-                onTap: () => onBankSelected(banks[index]),
+                onTap: () => rows[index].bank == null
+                    ? onGroupSelected(rows[index].group!)
+                    : onBankSelected(rows[index].bank!),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 3),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Transform.rotate(
-                        angle: directions[index],
-                        child: Icon(
-                          Icons.arrow_right_alt_rounded,
-                          color: banks[index].accent,
+                      if (rows[index].bank case final bank?) ...[
+                        if (bank.group != null) const SizedBox(width: 14),
+                        Transform.rotate(
+                          angle: directions[index],
+                          child: Icon(
+                            Icons.arrow_right_alt_rounded,
+                            color: bank.accent,
+                            size: 22,
+                          ),
+                        ),
+                      ] else
+                        Icon(
+                          rows[index].expanded
+                              ? Icons.expand_less
+                              : Icons.expand_more,
                           size: 22,
                         ),
-                      ),
                       const SizedBox(width: 3),
                       Text(
-                        banks[index].shortName,
+                        rows[index].bank?.locationLabel ??
+                            '${rows[index].group} (${rows[index].count})',
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -331,11 +408,11 @@ class _BankPreview extends StatelessWidget {
           child: Icon(foodBank.icon, color: foodBank.accent),
         ),
         title: Text(
-          foodBank.shortName,
+          foodBank.locationLabel,
           style: const TextStyle(fontWeight: FontWeight.w900),
         ),
         subtitle: Text(
-          '${foodBank.distance} · ${ShiftStore.instance.available.where((listing) => foodBank.id != null ? listing.foodBank.id == foodBank.id : listing.foodBank == foodBank).length} upcoming shifts',
+          '${foodBank.group == null ? '' : '${foodBank.group} · '}${foodBank.distance} · ${ShiftStore.instance.available.where((listing) => foodBank.id != null ? listing.foodBank.id == foodBank.id : listing.foodBank == foodBank).length} upcoming shifts',
         ),
         trailing: FilledButton(
           onPressed: onTap,

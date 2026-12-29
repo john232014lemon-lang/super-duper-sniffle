@@ -15,6 +15,7 @@ from firestore_rest import call
 PROJECT = 'bushel-volunteer-20260925'
 ROOT = 'projects/' + PROJECT + '/databases/(default)/documents'
 URL = 'https://firestore.googleapis.com/v1/' + ROOT
+OPTIONAL = {'distance', 'group', 'volunteerUrl'}
 
 
 def safe_id(value):
@@ -25,11 +26,13 @@ def safe_id(value):
 
 def bank_write(bank):
     required = {'id', 'name', 'shortName', 'description', 'address', 'hours', 'latitude', 'longitude'}
-    if not required.issubset(bank) or set(bank) - (required | {'distance'}):
+    if not required.issubset(bank) or set(bank) - (required | OPTIONAL):
         raise ValueError('Bank fields must match the documented schema')
     bank_id = safe_id(bank['id'])
+    if not bank.get('volunteerUrl', 'https://').startswith('https://'):
+        raise ValueError('volunteerUrl must start with https://')
     fields = {}
-    for field in required - {'id', 'latitude', 'longitude'} | ({'distance'} & set(bank)):
+    for field in required - {'id', 'latitude', 'longitude'} | (OPTIONAL & set(bank)):
         value = bank[field]
         if not isinstance(value, str) or not value.strip() or len(value) > 4000:
             raise ValueError('Bank text fields must be nonempty strings of at most 4000 characters')
@@ -68,6 +71,7 @@ def main():
         while True:
             result = call(URL + '/shifts?pageSize=100' + ('&pageToken=' + urllib.parse.quote(page) if page else ''), token=token)
             for shift in result.get('documents', []):
+                if 'registerUrl' in shift.get('fields', {}): continue  # Booked elsewhere; no group.
                 total += 1
                 sid = shift['name'].rsplit('/', 1)[1]
                 try: call(URL + '/groups/' + sid, token=token)

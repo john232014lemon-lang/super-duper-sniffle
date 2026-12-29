@@ -94,6 +94,8 @@ class FirestoreCatalogRepository extends FirestoreAttendanceRepository
 
   static FoodBank decodeBank(String id, Map<String, dynamic> data) => FoodBank(
     id: id,
+    group: data['group'] as String?,
+    volunteerUrl: data['volunteerUrl'] as String?,
     name: data['name'] as String,
     shortName: data['shortName'] as String,
     description: data['description'] as String,
@@ -126,6 +128,7 @@ class FirestoreCatalogRepository extends FirestoreAttendanceRepository
         station: data['station'] as String,
         instructions: data['instructions'] as String? ?? '',
         spotsLeft: (data['capacity'] as int) - (data['signupCount'] as int),
+        registerUrl: data['registerUrl'] as String?,
       ),
     );
   }

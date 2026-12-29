@@ -9,6 +9,7 @@ import '../models/food_bank.dart';
 import '../models/shift_schedule.dart';
 import '../widgets/bushel_navigation_bar.dart';
 import '../widgets/coordinator_application.dart';
+import '../widgets/official_site.dart';
 import 'attendance_management_screen.dart';
 
 class FoodBankDetailScreen extends StatefulWidget {
@@ -147,6 +148,20 @@ class _FoodBankDetailScreenState extends State<FoodBankDetailScreen> {
               _InfoRow(icon: Icons.location_on_outlined, text: _bank.address),
               const SizedBox(height: 10),
               _InfoRow(icon: Icons.schedule, text: _bank.hours),
+              if (_bank.volunteerUrl != null) ...[
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () =>
+                      openOfficialSite(context, _bank.volunteerUrl!),
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('See shifts on the official site'),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Signing up there is separate from Bushel.',
+                  style: TextStyle(color: Color(0xFF718078), fontSize: 12),
+                ),
+              ],
               const SizedBox(height: 28),
               if (catalog != null)
                 CoordinatorApplication(store: catalog, bankId: _bank.id!),
@@ -403,7 +418,7 @@ class _ShiftCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text('${shift.date} · ${shift.time}'),
                       Text(
-                        '${shift.station} · ${shift.spotsLeft} spots left',
+                        '${shift.station} · ${shift.spotsLabel}',
                         style: const TextStyle(
                           color: Color(0xFF718078),
                           fontSize: 12,
@@ -413,13 +428,21 @@ class _ShiftCard extends StatelessWidget {
                   ),
                 ),
                 FilledButton(
-                  onPressed: signedUp || shift.spotsLeft <= 0 ? null : onTap,
+                  onPressed: onTap == null
+                      ? null
+                      : shift.registerUrl != null
+                      ? () => openOfficialSite(context, shift.registerUrl!)
+                      : signedUp || shift.spotsLeft <= 0
+                      ? null
+                      : onTap,
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, 42),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                   ),
                   child: Text(
-                    signedUp
+                    shift.registerUrl != null
+                        ? 'Register'
+                        : signedUp
                         ? 'Added'
                         : shift.spotsLeft <= 0
                         ? 'Full'

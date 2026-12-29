@@ -1,0 +1,38 @@
+[
+  {
+    "id": "houston-food-bank-portwall",
+    "group": "Houston Food Bank",
+    "name": "Houston Food Bank - Portwall",
+    "shortName": "Houston Food Bank - Portwall",
+    "description": "Houston Food Bank location on Portwall Street. Volunteers help with warehouse projects such as sorting and repacking food. Shifts are listed and booked on the official Houston Food Bank volunteer site.",
+    "address": "535 Portwall St, Houston, TX 77029",
+    "hours": "Volunteer shifts: daily 8 AM-12 PM; Mon-Sat 1-4 PM; Tue-Fri 6-9 PM. Some dates are closed.",
+    "latitude": 29.7815215,
+    "longitude": -95.275756,
+    "volunteerUrl": "https://hfbvolunteer.rosterfy.com/event/list"
+  },
+  {
+    "id": "houston-food-bank-knobcrest",
+    "group": "Houston Food Bank",
+    "name": "Houston Food Bank - Knobcrest",
+    "shortName": "Houston Food Bank - Knobcrest",
+    "description": "Houston Food Bank North Branch location on Knobcrest Drive. Shifts are listed and booked on the official Houston Food Bank volunteer site.",
+    "address": "146 Knobcrest Dr, Houston, TX 77060",
+    "hours": "Shift times vary. Check the official volunteer site.",
+    "latitude": 29.9560339,
+    "longitude": -95.4167298,
+    "volunteerUrl": "https://hfbvolunteer.rosterfy.com/event/list"
+  },
+  {
+    "id": "houston-food-bank-trinity-river",
+    "group": "Houston Food Bank",
+    "name": "Houston Food Bank - Trinity River",
+    "shortName": "Houston Food Bank - Trinity River",
+    "description": "Trinity River Community Resource Center, run by Houston Food Bank in Cleveland, Texas. Volunteers greet neighbors and keep the pantry stocked. Shifts are booked on the official Houston Food Bank volunteer site.",
+    "address": "1768 County Rd 3558, Cleveland, TX 77327",
+    "hours": "Shift times vary. Check the official volunteer site.",
+    "latitude": 30.1828488,
+    "longitude": -95.057105,
+    "volunteerUrl": "https://hfbvolunteer.rosterfy.com/event/list"
+  }
+]
