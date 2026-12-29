@@ -7,6 +7,7 @@ Default: fetch, validate and print a summary; no database access.
 --apply: create or refresh the bank records and shifts, and delete imported
 upcoming shifts that are no longer open. Only `hfb-` shift documents are touched.
 Uses the existing Firebase CLI login; never prints credentials.
+Windows needs timezone data first: python -m pip install tzdata
 
 Registration stays on the official site. These shifts have a registerUrl and no
 Bushel group, so they cannot be booked inside Bushel.
