@@ -20,6 +20,7 @@ import 'package:bushel/screens/check_in_screen.dart';
 import 'package:bushel/data/mock_qr_presentation_store.dart';
 import 'package:bushel/screens/camera_scan_screen.dart';
 import 'package:bushel/screens/mock_camera_scan_screen.dart';
+import 'package:bushel/widgets/shift_calendar.dart';
 import 'package:bushel/widgets/station_qr_code.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -234,6 +235,37 @@ class _GroupedCatalog extends _Catalog {
 }
 
 void main() {
+  testWidgets('calendar dots count only shifts that are still open', (
+    tester,
+  ) async {
+    ShiftListing listing(int spotsLeft) => ShiftListing(
+      foodBank: _bank,
+      leaderAccountId: 'leader',
+      shift: FoodBankShift(
+        title: 'Packing',
+        scheduledDate: DateTime(2027, 1, 5),
+        time: '9 AM',
+        station: 'Packing',
+        spotsLeft: spotsLeft,
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Material(
+          child: ShiftCalendar(
+            selectedDate: DateTime(2027, 1, 5),
+            shifts: [listing(2), listing(1), listing(0)],
+            onSelected: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('January 5.*Live bank: 2 open shifts')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('map groups locations under one organization', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));

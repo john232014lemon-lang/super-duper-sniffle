@@ -43,6 +43,10 @@ class FoodBankShift {
   final String instructions;
   final int spotsLeft;
 
+  /// Whether someone can still join. Shifts registered on the food bank's own
+  /// site are only listed while they are open.
+  bool get isOpen => registerUrl != null || spotsLeft > 0;
+
   /// Set when the food bank takes registrations on its own site. Bushel never
   /// books these shifts, so [spotsLeft] is only the shift's maximum size.
   final String? registerUrl;
@@ -51,6 +55,19 @@ class FoodBankShift {
       ? 'Up to $spotsLeft volunteers'
       : '$spotsLeft spots left';
 }
+
+/// Colors that tell food banks apart on cards, map pins and the calendar. All
+/// stay readable behind white text and as small dots on a pale background.
+const foodBankColors = [
+  Color(0xFF12813E),
+  Color(0xFF1F6FD1),
+  Color(0xFFC2570C),
+  Color(0xFF7B3FB8),
+  Color(0xFFD0306F),
+  Color(0xFF0B7F8C),
+  Color(0xFF8A5A2B),
+  Color(0xFF4A5560),
+];
 
 class FoodBank {
   const FoodBank({

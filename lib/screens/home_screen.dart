@@ -5,6 +5,7 @@ import '../data/catalog_store.dart';
 import '../data/shift_store.dart';
 import 'shifts_screen.dart';
 import '../data/session_store.dart';
+import '../models/food_bank.dart';
 import '../models/kid_badge.dart';
 import 'food_bank_detail_screen.dart';
 import 'food_bank_map_screen.dart';
@@ -136,31 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               banks.isEmpty))
                         CatalogStatus(store: catalog)
                       else
-                        SizedBox(
-                          height: 176,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: banks.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: 12),
-                            itemBuilder: (context, index) {
-                              final bank = banks[index];
-                              return _FoodBankCard(
-                                name: bank.shortName,
-                                status: bank.hours,
-                                distance: bank.distance,
-                                accent: bank.accent,
-                                icon: bank.icon,
-                                onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        FoodBankDetailScreen(foodBank: bank),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
+                        _FoodBankGrid(banks: banks),
                       const SizedBox(height: 26),
                       if (catalog == null) ...[
                         _SectionHeader(
@@ -766,87 +743,131 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _FoodBankCard extends StatelessWidget {
-  const _FoodBankCard({
-    required this.name,
-    required this.status,
-    required this.distance,
-    required this.accent,
-    required this.icon,
-    required this.onTap,
-  });
+/// Food bank cards in centered rows: two across on phones, three when wider.
+class _FoodBankGrid extends StatelessWidget {
+  const _FoodBankGrid({required this.banks});
 
-  final String name;
-  final String status;
-  final String distance;
-  final Color accent;
-  final IconData icon;
+  final List<FoodBank> banks;
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = 12.0;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 560 ? 3 : 2;
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Column(
+          children: [
+            for (var start = 0; start < banks.length; start += columns) ...[
+              if (start > 0) const SizedBox(height: gap),
+              // Cards in a row share the height of the tallest one.
+              IntrinsicHeight(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (index, bank)
+                        in banks.skip(start).take(columns).indexed) ...[
+                      if (index > 0) const SizedBox(width: gap),
+                      SizedBox(
+                        width: width,
+                        child: _FoodBankCard(
+                          bank: bank,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  FoodBankDetailScreen(foodBank: bank),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _FoodBankCard extends StatelessWidget {
+  const _FoodBankCard({required this.bank, required this.onTap});
+
+  final FoodBank bank;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 250,
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        margin: EdgeInsets.zero,
-        child: InkWell(
-          onTap: onTap,
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  accent.withValues(alpha: 0.92),
-                  const Color(0xFF123C2B),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                bank.accent.withValues(alpha: 0.92),
+                const Color(0xFF123C2B),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 164),
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
+                  Column(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
+                      Icon(bank.icon, color: Colors.white, size: 34),
+                      const SizedBox(height: 8),
+                      Text(
+                        bank.shortName,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          distance,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w900,
-                          ),
+                          fontSize: 16,
+                          height: 1.2,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
-                      const Spacer(),
-                      Icon(icon, color: Colors.white, size: 38),
+                      const SizedBox(height: 4),
+                      Text(
+                        bank.hours,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ],
                   ),
-                  const Spacer(),
-                  Text(
-                    name,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    status,
-                    style: const TextStyle(
+                    decoration: BoxDecoration(
                       color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      bank.distance,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ),
                 ],

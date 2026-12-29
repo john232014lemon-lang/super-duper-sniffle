@@ -92,7 +92,11 @@ class FirestoreCatalogRepository extends FirestoreAttendanceRepository
       .snapshots()
       .map((doc) => doc.data()?['phone'] as String? ?? '');
 
-  static FoodBank decodeBank(String id, Map<String, dynamic> data) => FoodBank(
+  static FoodBank decodeBank(
+    String id,
+    Map<String, dynamic> data, {
+    int colorIndex = 0,
+  }) => FoodBank(
     id: id,
     group: data['group'] as String?,
     volunteerUrl: data['volunteerUrl'] as String?,
@@ -106,7 +110,7 @@ class FirestoreCatalogRepository extends FirestoreAttendanceRepository
       (data['latitude'] as num).toDouble(),
       (data['longitude'] as num).toDouble(),
     ),
-    accent: const Color(0xFF23B65E),
+    accent: foodBankColors[colorIndex % foodBankColors.length],
     icon: Icons.store_outlined,
     shifts: const [],
   );
@@ -138,9 +142,12 @@ class FirestoreCatalogRepository extends FirestoreAttendanceRepository
       .collection('banks')
       .snapshots()
       .map(
-        (snapshot) =>
-            snapshot.docs.map((doc) => decodeBank(doc.id, doc.data())).toList()
-              ..sort((a, b) => a.name.compareTo(b.name)),
+        // Firestore returns documents in ID order, so each bank gets its own
+        // color and keeps it when its name or details change.
+        (snapshot) => [
+          for (final (index, doc) in snapshot.docs.indexed)
+            decodeBank(doc.id, doc.data(), colorIndex: index),
+        ]..sort((a, b) => a.name.compareTo(b.name)),
       );
 
   @override
@@ -314,11 +321,8 @@ class FirestoreCatalogRepository extends FirestoreAttendanceRepository
   });
 
   @override
-  Stream<ShiftGroup> watchGroup(String shiftId) => _db
-      .collection('groups')
-      .doc(shiftId)
-      .snapshots()
-      .map((doc) {
+  Stream<ShiftGroup> watchGroup(String shiftId) =>
+      _db.collection('groups').doc(shiftId).snapshots().map((doc) {
         final rawChildren = Map<String, dynamic>.from(
           doc.data()?['childMembers'] ?? {},
         );
@@ -386,9 +390,8 @@ class FirestoreCatalogRepository extends FirestoreAttendanceRepository
     final groupRef = _db.collection('groups').doc(shiftId);
     final shiftRef = _db.collection('shifts').doc(shiftId);
     final group = (await tx.get(groupRef)).data()!;
-    final vote = (await tx.get(
-      groupRef.collection('votes').doc(target),
-    )).data();
+    final vote = (await tx.get(groupRef.collection('votes').doc(target)))
+        .data();
     final members = Map<String, dynamic>.from(group['members']);
     if (vote?['version'] != group['version'] ||
         (vote!['voters'] as List).length * 3 < members.length * 2) {
@@ -397,9 +400,7 @@ class FirestoreCatalogRepository extends FirestoreAttendanceRepository
     final childTarget = ShiftGroup.parseChildVoteTarget(target);
     final shift = (await tx.get(shiftRef)).data()!;
     final seats = Map<String, dynamic>.from(group['seats'] ?? {});
-    final childMembers = Map<String, dynamic>.from(
-      group['childMembers'] ?? {},
-    );
+    final childMembers = Map<String, dynamic>.from(group['childMembers'] ?? {});
 
     if (childTarget != null) {
       final parentUid = childTarget.$1;
@@ -431,13 +432,8 @@ class FirestoreCatalogRepository extends FirestoreAttendanceRepository
             .doc(shiftId),
         {'childIds': ids.toList()},
       );
-      tx.update(groupRef, {
-        'seats': seats,
-        'childMembers': childMembers,
-      });
-      tx.update(shiftRef, {
-        'signupCount': (shift['signupCount'] as int) - 1,
-      });
+      tx.update(groupRef, {'seats': seats, 'childMembers': childMembers});
+      tx.update(shiftRef, {'signupCount': (shift['signupCount'] as int) - 1});
       return;
     }
 

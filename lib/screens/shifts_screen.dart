@@ -186,9 +186,7 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
               if (_tab == 0)
                 ShiftCalendar(
                   selectedDate: _selectedDate,
-                  shiftDates: allShifts.map(
-                    (listing) => listing.shift.scheduledDate,
-                  ),
+                  shifts: allShifts,
                   onSelected: (date) => setState(() => _selectedDate = date),
                 ),
               const SizedBox(height: 24),

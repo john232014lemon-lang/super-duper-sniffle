@@ -40,7 +40,7 @@ Only the QR credential is simulated: mock codes use a distinct `BUSHELMOCK` pref
 
 Mock verifiers are stored separately at `mockQrTokens/{shiftId}` with `qrTokenHash` and `expiresAt`; raw codes are not saved. Real shift QR fields and real check-in time windows are unchanged. Run without `BUSHEL_MOCK` for the real QR path. Live failures never fall back to local mock data.
 
-On Shifts, use the month arrows, select a day, or tap **Today**. Dots mark dates with shifts in the selected Available/My Shifts tab. Mock shifts start on the launch date and span three days. Coordinators can add shifts from bank details with the date picker or a valid `YYYY-MM-DD` date; those shifts remain available throughout the current session.
+On Shifts, use the month arrows, select a day, or tap **Today**. On Available, each day shows one dot per food bank in that bank's color, and the dot grows with the number of its shifts still open (largest at four or more). Full shifts are not counted. Mock shifts start on the launch date and span three days. Coordinators can add shifts from bank details with the date picker or a valid `YYYY-MM-DD` date; those shifts remain available throughout the current session.
 
 To build the local demo: `flutter build web --dart-define=BUSHEL_DEMO=true`. To use normal Firebase startup, run `flutter run -d chrome` without the flag. Firebase errors never switch into demo mode automatically.
 
