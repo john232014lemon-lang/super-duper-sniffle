@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../data/mock_food_banks.dart';
 import '../data/catalog_store.dart';
@@ -10,6 +9,7 @@ import '../models/food_bank.dart';
 import '../models/shift_schedule.dart';
 import '../widgets/bushel_navigation_bar.dart';
 import '../widgets/coordinator_application.dart';
+import '../widgets/official_site.dart';
 import 'attendance_management_screen.dart';
 
 class FoodBankDetailScreen extends StatefulWidget {
@@ -63,21 +63,6 @@ class _FoodBankDetailScreenState extends State<FoodBankDetailScreen> {
       }
     } finally {
       if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _openVolunteerSite() async {
-    final uri = Uri.parse(_bank.volunteerUrl!);
-    var opened = false;
-    try {
-      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      opened = false;
-    }
-    if (!opened && mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Could not open $uri')));
     }
   }
 
@@ -166,7 +151,8 @@ class _FoodBankDetailScreenState extends State<FoodBankDetailScreen> {
               if (_bank.volunteerUrl != null) ...[
                 const SizedBox(height: 16),
                 FilledButton.icon(
-                  onPressed: _openVolunteerSite,
+                  onPressed: () =>
+                      openOfficialSite(context, _bank.volunteerUrl!),
                   icon: const Icon(Icons.open_in_new, size: 18),
                   label: const Text('See shifts on the official site'),
                 ),
@@ -432,7 +418,7 @@ class _ShiftCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text('${shift.date} · ${shift.time}'),
                       Text(
-                        '${shift.station} · ${shift.spotsLeft} spots left',
+                        '${shift.station} · ${shift.spotsLabel}',
                         style: const TextStyle(
                           color: Color(0xFF718078),
                           fontSize: 12,
@@ -442,13 +428,21 @@ class _ShiftCard extends StatelessWidget {
                   ),
                 ),
                 FilledButton(
-                  onPressed: signedUp || shift.spotsLeft <= 0 ? null : onTap,
+                  onPressed: onTap == null
+                      ? null
+                      : shift.registerUrl != null
+                      ? () => openOfficialSite(context, shift.registerUrl!)
+                      : signedUp || shift.spotsLeft <= 0
+                      ? null
+                      : onTap,
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, 42),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                   ),
                   child: Text(
-                    signedUp
+                    shift.registerUrl != null
+                        ? 'Register'
+                        : signedUp
                         ? 'Added'
                         : shift.spotsLeft <= 0
                         ? 'Full'

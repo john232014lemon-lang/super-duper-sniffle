@@ -128,6 +128,7 @@ class FirestoreCatalogRepository extends FirestoreAttendanceRepository
         station: data['station'] as String,
         instructions: data['instructions'] as String? ?? '',
         spotsLeft: (data['capacity'] as int) - (data['signupCount'] as int),
+        registerUrl: data['registerUrl'] as String?,
       ),
     );
   }

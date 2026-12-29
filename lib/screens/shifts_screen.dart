@@ -11,6 +11,7 @@ import 'coordinator_screen.dart';
 import 'live_group_screen.dart';
 import '../data/session_store.dart';
 import '../widgets/family_shift_bookings.dart';
+import '../widgets/official_site.dart';
 
 class ShiftsScreen extends StatefulWidget {
   const ShiftsScreen({
@@ -415,7 +416,11 @@ class _ScheduleCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      checkedIn ? 'Complete' : '${shift.spotsLeft} slots',
+                      checkedIn
+                          ? 'Complete'
+                          : shift.registerUrl != null
+                          ? 'Max ${shift.spotsLeft}'
+                          : '${shift.spotsLeft} slots',
                       style: const TextStyle(
                         color: Color(0xFF12813E),
                         fontSize: 11,
@@ -456,14 +461,18 @@ class _ScheduleCard extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   child: FilledButton(
                     key: ValueKey('signup-${shift.title}'),
-                    onPressed: signedUp || shift.spotsLeft <= 0
+                    onPressed: shift.registerUrl != null
+                        ? () => openOfficialSite(context, shift.registerUrl!)
+                        : signedUp || shift.spotsLeft <= 0
                         ? null
                         : onSignup,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(110, 44),
                     ),
                     child: Text(
-                      signedUp
+                      shift.registerUrl != null
+                          ? 'Register'
+                          : signedUp
                           ? 'Signed up'
                           : shift.spotsLeft <= 0
                           ? 'Full'

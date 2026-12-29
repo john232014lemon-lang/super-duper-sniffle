@@ -252,6 +252,22 @@ void main() {
     await tester.tap(find.text('Houston Food Bank (2)'));
     await tester.pumpAndSettle();
     expect(find.text('Knobcrest'), findsOneWidget);
+    // Shifts booked on the food bank's own site are never booked in Bushel.
+    await expectLater(
+      ShiftStore.instance.signUp(
+        _bank,
+        FoodBankShift(
+          id: 'hfb-1',
+          title: 'Warehouse',
+          scheduledDate: DateTime(2027, 1, 5),
+          time: '08:00',
+          station: '1st Shift',
+          spotsLeft: 6,
+          registerUrl: 'https://example.org/event',
+        ),
+      ),
+      throwsA(isA<CatalogException>()),
+    );
     await tester.tap(find.text('Portwall'));
     await tester.pumpAndSettle();
     expect(find.text('View'), findsOneWidget);

@@ -71,6 +71,7 @@ def main():
         while True:
             result = call(URL + '/shifts?pageSize=100' + ('&pageToken=' + urllib.parse.quote(page) if page else ''), token=token)
             for shift in result.get('documents', []):
+                if 'registerUrl' in shift.get('fields', {}): continue  # Booked elsewhere; no group.
                 total += 1
                 sid = shift['name'].rsplit('/', 1)[1]
                 try: call(URL + '/groups/' + sid, token=token)

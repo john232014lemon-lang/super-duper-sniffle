@@ -22,5 +22,17 @@
     "latitude": 29.9560339,
     "longitude": -95.4167298,
     "volunteerUrl": "https://hfbvolunteer.rosterfy.com/event/list"
+  },
+  {
+    "id": "houston-food-bank-trinity-river",
+    "group": "Houston Food Bank",
+    "name": "Houston Food Bank - Trinity River",
+    "shortName": "Houston Food Bank - Trinity River",
+    "description": "Trinity River Community Resource Center, run by Houston Food Bank in Cleveland, Texas. Volunteers greet neighbors and keep the pantry stocked. Shifts are booked on the official Houston Food Bank volunteer site.",
+    "address": "1768 County Rd 3558, Cleveland, TX 77327",
+    "hours": "Shift times vary. Check the official volunteer site.",
+    "latitude": 30.1828488,
+    "longitude": -95.057105,
+    "volunteerUrl": "https://hfbvolunteer.rosterfy.com/event/list"
   }
 ]

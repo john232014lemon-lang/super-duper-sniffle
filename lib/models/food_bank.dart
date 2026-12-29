@@ -11,6 +11,7 @@ class FoodBankShift {
     required this.station,
     this.instructions = '',
     required this.spotsLeft,
+    this.registerUrl,
   });
 
   final String? id;
@@ -41,6 +42,14 @@ class FoodBankShift {
   final String station;
   final String instructions;
   final int spotsLeft;
+
+  /// Set when the food bank takes registrations on its own site. Bushel never
+  /// books these shifts, so [spotsLeft] is only the shift's maximum size.
+  final String? registerUrl;
+
+  String get spotsLabel => registerUrl != null
+      ? 'Up to $spotsLeft volunteers'
+      : '$spotsLeft spots left';
 }
 
 class FoodBank {
